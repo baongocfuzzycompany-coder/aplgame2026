@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Hub - Shopee APL 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fdfcfb;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .shopee-orange { color: #EE4D2D; }
+        .shopee-bg-orange { background-color: #EE4D2D; }
+        .game-card:hover {
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+        }
+        .tab-active {
+            border-bottom: 3px solid #EE4D2D;
+            color: #EE4D2D;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Chosen Palette: Warm Neutrals & Shopee Signature
+         Background: #fdfcfb (Warm Neutral)
+         Primary: #EE4D2D (Shopee Orange)
+         Secondary: #1e293b (Slate Navy for Contrast)
+         Accents: Soft Oranges and Grays
+    -->
+
+    <!-- Application Structure Plan:
+         1. Hero Dashboard: Giới thiệu tổng quan về chiến dịch "Sạch & Tinh gọn".
+         2. Interactive Stats: Biểu đồ trực quan hóa độ khó và tỷ lệ phần thưởng của các game.
+         3. Game Explorer: Lưới các thẻ trò chơi cho phép xem chi tiết quy định và lợi ích vận hành.
+         4. Operations Checklist: Danh sách mua sắm tương tác để hỗ trợ đội ngũ setup.
+         User Flow: Người dùng xem tổng quan sức tải của booth -> Khám phá từng trò chơi -> Kiểm tra checklist chuẩn bị.
+         Rationale: Cấu trúc này giúp chuyển đổi từ văn bản tĩnh sang công cụ quản lý dự án thực thụ.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Stats Cards: Hiển thị nhanh các chỉ số quan trọng (Số game, Tiêu chuẩn vệ sinh).
+         - Bar Chart (Chart.js): So sánh mức độ kỹ năng yêu cầu giữa các trò chơi.
+         - Doughnut Chart (Chart.js): Phân bổ các loại đạo cụ (Nhựa, Xốp, Điện tử).
+         - Dynamic Cards: Sử dụng JS để render dữ liệu từ báo cáo nguồn.
+         - Filter/Tab System: Cho phép lọc game theo phong cách (Vận động/Khéo léo).
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-orange-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 shopee-bg-orange rounded-lg flex items-center justify-center text-white font-bold">S</div>
+                    <span class="font-extrabold text-xl tracking-tight text-slate-900">APL 2026 <span class="shopee-orange text-sm font-semibold uppercase">Game Hub</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium">
+                    <a href="#dashboard" class="hover:shopee-orange transition-colors">Dashboard</a>
+                    <a href="#explorer" class="hover:shopee-orange transition-colors">Kho Trò Chơi</a>
+                    <a href="#checklist" class="hover:shopee-orange transition-colors">Checklist Setup</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <!-- Section 1: Dashboard Overview -->
+        <section id="dashboard" class="mb-16">
+            <div class="mb-8">
+                <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Điều Hành Hoạt Động Booth</h1>
+                <p class="text-slate-500 max-w-2xl">Phân tích và quản lý hệ thống 8 trò chơi "Sạch" tinh gọn, đảm bảo trải nghiệm khách hàng tối ưu và vệ sinh tuyệt đối tại Arena of Valor Premier League.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-2xl border border-orange-100 shadow-sm">
+                    <p class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-1">Tổng số trò chơi</p>
+                    <p class="text-4xl font-black text-slate-900">08</p>
+                    <div class="mt-2 text-xs text-green-600 font-medium">Tối ưu 100% diện tích</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-orange-100 shadow-sm">
+                    <p class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-1">Tiêu chuẩn vệ sinh</p>
+                    <p class="text-4xl font-black text-slate-900">Sạch</p>
+                    <div class="mt-2 text-xs text-slate-500 font-medium">Không nước/chất lỏng</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-orange-100 shadow-sm">
+                    <p class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-1">Thời gian/Lượt</p>
+                    <p class="text-4xl font-black text-slate-900">&lt;60s</p>
+                    <div class="mt-2 text-xs text-slate-500 font-medium">Tối đa hóa traffic</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-orange-100 shadow-sm">
+                    <p class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-1">Tỷ lệ Check-in</p>
+                    <p class="text-4xl font-black text-slate-900">Cao</p>
+                    <div class="mt-2 text-xs text-blue-600 font-medium">Tích hợp quà T0-T3</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <span>Chỉ Số Kỹ Năng Yêu Cầu</span>
+                        <span class="text-xs font-normal text-slate-400">(Thang điểm 1-10)</span>
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="skillChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <span>Phân Loại Đạo Cụ Booth</span>
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="propChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Game Explorer -->
+        <section id="explorer" class="mb-16">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 mb-2">Thư Viện Trò Chơi</h2>
+                    <p class="text-slate-500">Khám phá chi tiết cách chơi và tiêu chí nhận quà cho từng hạng mục.</p>
+                </div>
+                <div class="flex bg-slate-100 p-1 rounded-xl text-sm font-bold">
+                    <button onclick="filterGames('all')" id="btn-all" class="px-6 py-2 rounded-lg bg-white shadow-sm shopee-orange">Tất cả</button>
+                    <button onclick="filterGames('kheo-leo')" id="btn-kheo-leo" class="px-6 py-2 rounded-lg hover:text-slate-600 transition-all">Khéo léo</button>
+                    <button onclick="filterGames('van-dong')" id="btn-van-dong" class="px-6 py-2 rounded-lg hover:text-slate-600 transition-all">Vận động</button>
+                </div>
+            </div>
+
+            <div id="gameGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Game cards will be injected here via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Section 3: Setup Checklist -->
+        <section id="checklist" class="mb-16 bg-slate-900 rounded-3xl p-8 text-white shadow-2xl overflow-hidden relative">
+            <div class="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
+                <div class="text-9xl font-black">SETUP</div>
+            </div>
+            
+            <div class="relative z-10">
+                <h2 class="text-2xl font-black mb-2">Danh Mục Chuẩn Bị (Checklist)</h2>
+                <p class="text-slate-400 mb-8 max-w-xl">Hệ thống danh sách đạo cụ cần thiết cho từng cụm trò chơi. Nhân sự vận hành có thể đánh dấu kiểm tra trực tiếp.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="checklistGrid">
+                    <!-- Checklist items injected here -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-100 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center gap-2 mb-4">
+                <div class="w-6 h-6 shopee-bg-orange rounded flex items-center justify-center text-white text-[10px] font-bold">S</div>
+                <span class="font-bold text-slate-900">SHOPEE APL 2026</span>
+            </div>
+            <p class="text-slate-400 text-sm">Tài liệu hướng dẫn vận hành Booth Activation sạch & tinh gọn.</p>
+            <p class="text-slate-300 text-[10px] mt-8 uppercase tracking-widest font-bold">Designed for internal use only</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Detailed Info -->
+    <div id="gameModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div id="modalContent" class="p-8">
+                <!-- Modal content injected here -->
+            </div>
+            <div class="p-6 border-t border-slate-50 flex justify-end">
+                <button onclick="closeModal()" class="px-8 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl transition-all">Đóng cửa sổ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived from the Source Report
+        const games = [
+            {
+                id: 1,
+                name: "Ném Vòng Chiếm Trụ",
+                type: "kheo-leo",
+                props: "6 chai nước khoáng dán decal, 10 vòng nhựa nhỏ cam.",
+                rules: "Ném vòng lọt vào cổ chai nước từ khoảng cách 1.5m.",
+                criteria: "T0/T1 (1-2 vòng), T2/T3 (3+ vòng).",
+                benefits: "Kinh điển, reset lượt chơi trong 2 giây.",
+                skill: 4
+            },
+            {
+                id: 2,
+                name: "Bắn Phá Đội Hình",
+                type: "van-dong",
+                props: "10 cốc nhựa cam Shopee, 3 quả bóng tennis.",
+                rules: "Ném đổ tháp cốc nhựa từ khoảng cách 2m.",
+                criteria: "T1 (5-7 cốc), T2/T3 (Toàn bộ tháp).",
+                benefits: "Hồi hộp, phấn khích, không gây ồn lớn.",
+                skill: 6
+            },
+            {
+                id: 3,
+                name: "Tung Bóng Nhân Phẩm",
+                type: "kheo-leo",
+                props: "12 cốc nhựa cam cố định, 10 quả bóng bàn cam.",
+                rules: "Ném bóng bàn nảy 1 nhịp rơi vào cốc ở cuối bàn.",
+                criteria: "T0/T1 (1-2 cốc), T2/T3 (3+ cốc).",
+                benefits: "Gây nghiện cao, kiểu Beer Pong hiện đại.",
+                skill: 8
+            },
+            {
+                id: 4,
+                name: "Plinko Nhân Phẩm",
+                type: "kheo-leo",
+                props: "Bảng Plinko gỗ/formex ziczac, 5 quả bóng bàn.",
+                rules: "Thả bóng từ đỉnh bảng để rơi vào các ô điểm ngẫu nhiên.",
+                criteria: "Ô Thường (T0/T1), Ô Jackpot (T2/T3).",
+                benefits: "Chơi siêu nhanh (5s), tiết kiệm diện tích.",
+                skill: 2
+            },
+            {
+                id: 5,
+                name: "Xạ Thủ Đoạt Trụ",
+                type: "van-dong",
+                props: "Súng Nerf nhỏ, 10 viên đạn xốp, cốc nhựa decal.",
+                rules: "Ngắm bắn ngã các mục tiêu cốc nhựa xếp trên kệ.",
+                criteria: "T1 (4-6 mục tiêu), T2/T3 (7+ mục tiêu).",
+                benefits: "Độ 'Hype' cao cho game thủ, đạn xốp an toàn.",
+                skill: 9
+            },
+            {
+                id: 6,
+                name: "Chiến Thần Tốc Độ",
+                type: "kheo-leo",
+                props: "10 cốc nhựa cam Shopee, đồng hồ bấm giờ.",
+                rules: "Xếp chồng 10 cốc thành tháp rồi thu gom lại nhanh nhất.",
+                criteria: "T1 (10-15s), T2/T3 (<10s).",
+                benefits: "Rẻ nhất booth, đo chỉ số APM phản xạ tay.",
+                skill: 10
+            },
+            {
+                id: 7,
+                name: "Vũ Điệu Vinh Quang",
+                type: "van-dong",
+                props: "Máy tính bảng, thảm decal 3x3 dán sàn.",
+                rules: "Nhảy theo điệu nhảy Victory của tướng Liên Quân.",
+                criteria: "T1 (Đúng 2/3 động tác), T2/T3 (Nhảy Perfect).",
+                benefits: "Viral TikTok mạnh mẽ, không tốn diện tích.",
+                skill: 7
+            },
+            {
+                id: 8,
+                name: "Bắn Trụ Thách Đấu",
+                type: "kheo-leo",
+                props: "Bảng phi tiêu sắt, phi tiêu nam châm dẻo.",
+                rules: "Ném phi tiêu nam châm vào hồng tâm Rank Thách Đấu.",
+                criteria: "50-80 điểm (T1), >80 điểm (T2/T3).",
+                benefits: "An toàn tuyệt đối với nam châm phẳng.",
+                skill: 5
+            }
+        ];
+
+        const checklistData = [
+            { title: "Cụm Ném & Bắn", items: ["Vòng nhựa 15cm", "Chai nước 500ml + Decal", "Súng Nerf x2", "Đạn xốp x30"] },
+            { title: "Cụm Bóng & Cốc", items: ["Bóng tennis nỉ x5", "Cốc nhựa cam dày x30", "Bóng bàn cam x20", "Băng keo 2 mặt"] },
+            { title: "Cơ sở vật chất", items: ["Bàn xếp di động x3", "Bảng Plinko Formex", "Thảm nhảy decal 1.2m", "Bảng phi tiêu nam châm"] }
+        ];
+
+        // Chart Initialization
+        function initCharts() {
+            // Skill Chart (Bar)
+            const ctxSkill = document.getElementById('skillChart').getContext('2d');
+            new Chart(ctxSkill, {
+                type: 'bar',
+                data: {
+                    labels: games.map(g => g.name),
+                    datasets: [{
+                        label: 'Độ khó',
+                        data: games.map(g => g.skill),
+                        backgroundColor: '#EE4D2D',
+                        borderRadius: 8,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, max: 10, grid: { display: false } },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Prop Chart (Doughnut)
+            const ctxProp = document.getElementById('propChart').getContext('2d');
+            new Chart(ctxProp, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Nhựa/Cốc', 'Bóng/Vòng', 'Phần mềm/Thảm', 'Khác'],
+                    datasets: [{
+                        data: [40, 30, 20, 10],
+                        backgroundColor: ['#EE4D2D', '#1e293b', '#fb923c', '#94a3b8'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } }
+                    }
+                }
+            });
+        }
+
+        // Render Game Grid
+        function renderGames(filter = 'all') {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            const filtered = filter === 'all' ? games : games.filter(g => g.type === filter);
+            
+            filtered.forEach(game => {
+                const card = document.createElement('div');
+                card.className = "game-card bg-white p-6 rounded-2xl border border-slate-100 shadow-sm cursor-pointer hover:shadow-md transition-all";
+                card.onclick = () => openModal(game.id);
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 bg-orange-50 text-orange-600 text-[10px] font-bold rounded-full uppercase">${game.type === 'kheo-leo' ? 'Khéo léo' : 'Vận động'}</span>
+                        <span class="text-slate-300 font-black text-xl">#0${game.id}</span>
+                    </div>
+                    <h4 class="text-lg font-extrabold text-slate-900 mb-2 leading-tight">${game.name}</h4>
+                    <p class="text-sm text-slate-500 line-clamp-2 mb-4">${game.rules}</p>
+                    <div class="pt-4 border-t border-slate-50 flex items-center justify-between text-xs font-bold">
+                        <span class="shopee-orange">Xem chi tiết</span>
+                        <div class="flex gap-1">
+                            ${Array(5).fill(0).map((_, i) => `<div class="w-1.5 h-1.5 rounded-full ${i < game.skill/2 ? 'shopee-bg-orange' : 'bg-slate-200'}"></div>`).join('')}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render Checklist
+        function renderChecklist() {
+            const grid = document.getElementById('checklistGrid');
+            grid.innerHTML = '';
+            
+            checklistData.forEach(section => {
+                const col = document.createElement('div');
+                col.innerHTML = `
+                    <h5 class="text-orange-400 font-bold text-sm uppercase tracking-widest mb-4">${section.title}</h5>
+                    <ul class="space-y-3">
+                        ${section.items.map(item => `
+                            <li class="flex items-center gap-3 text-sm group cursor-pointer">
+                                <div class="w-5 h-5 rounded border border-slate-700 flex items-center justify-center group-hover:border-orange-500 transition-colors">
+                                    <div class="w-2.5 h-2.5 bg-orange-500 rounded-sm opacity-0 check-mark"></div>
+                                </div>
+                                <span class="text-slate-300">${item}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                grid.appendChild(col);
+            });
+
+            // Toggle check marks
+            document.querySelectorAll('#checklistGrid li').forEach(li => {
+                li.onclick = () => li.querySelector('.check-mark').classList.toggle('opacity-0');
+            });
+        }
+
+        // Modal Logic
+        function openModal(id) {
+            const game = games.find(g => g.id === id);
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 shopee-bg-orange rounded-2xl flex items-center justify-center text-white text-3xl font-black">0${game.id}</div>
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-900">${game.name}</h2>
+                        <span class="text-orange-500 font-bold uppercase text-xs tracking-widest">${game.type === 'kheo-leo' ? 'Thử thách khéo léo' : 'Vận động thể chất'}</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                    <div class="space-y-6">
+                        <div>
+                            <h5 class="text-xs font-black text-slate-400 uppercase mb-2">Đạo cụ cần thiết</h5>
+                            <p class="text-slate-700 font-medium">${game.props}</p>
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-black text-slate-400 uppercase mb-2">Quy luật chơi</h5>
+                            <p class="text-slate-700 leading-relaxed">${game.rules}</p>
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-black text-slate-400 uppercase mb-2">Tiêu chí trúng quà</h5>
+                            <p class="text-slate-900 font-bold">${game.criteria}</p>
+                        </div>
+                    </div>
+                    <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100">
+                        <h5 class="text-orange-600 font-bold mb-4 flex items-center gap-2">
+                            Lợi ích vận hành & Vệ sinh
+                        </h5>
+                        <p class="text-orange-800 text-sm italic leading-relaxed">"${game.benefits}"</p>
+                        <div class="mt-6 p-4 bg-white rounded-xl text-xs text-slate-500">
+                            <strong class="text-slate-900">Ghi chú:</strong> Đảm bảo nhân sự reset trò chơi sau mỗi lượt không quá 5 giây để tránh ùn tắc line khách.
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('gameModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('gameModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Filtering
+        function filterGames(type) {
+            ['all', 'kheo-leo', 'van-dong'].forEach(id => {
+                const btn = document.getElementById(`btn-${id}`);
+                btn.className = "px-6 py-2 rounded-lg hover:text-slate-600 transition-all";
+            });
+            document.getElementById(`btn-${type}`).className = "px-6 py-2 rounded-lg bg-white shadow-sm shopee-orange";
+            renderGames(type);
+        }
+
+        // Initialize App
+        window.onload = () => {
+            initCharts();
+            renderGames();
+            renderChecklist();
+        };
+    </script>
+</body>
+</html>
